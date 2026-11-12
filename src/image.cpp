@@ -22,9 +22,17 @@ Image::Image() : filename("?"), width(0), height(0),
 
 bool Image::LoadBytes(const uint8_t* bytes, size_t num_bytes) {
   // Load the image using stb_image
+  // stb_image v2.31+ rejects req_comp == 0, so query the native channel
+  // count first and request it explicitly.
   int w, h, channels;
+  if (!stbi_info_from_memory(bytes, static_cast<int>(num_bytes),
+                             &w, &h, &channels)) {
+    Log::E("Failed to load texture \"%s\": %s\n", filename.c_str(),
+           stbi_failure_reason());
+    return false;
+  }
   unsigned char* image_data = stbi_load_from_memory(
-      bytes, static_cast<int>(num_bytes), &w, &h, &channels, 0);
+      bytes, static_cast<int>(num_bytes), &w, &h, &channels, channels);
   if (!image_data) {
     Log::E("Failed to load texture \"%s\": %s\n", filename.c_str(),
            stbi_failure_reason());

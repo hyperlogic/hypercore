@@ -160,6 +160,12 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
+#ifdef __APPLE__
+  // Newer versions of SDL2 no longer activate the app on launch, for macOS 14+.
+  // Without this the window opens in the background, when run from a terminal.
+  SDL_RaiseWindow(ctx.window);
+#endif
+
   ctx.gl_context = SDL_GL_CreateContext(ctx.window);
   if (!ctx.gl_context) {
     hyper::Log::E("Failed to gl context: %s\n", SDL_GetError());

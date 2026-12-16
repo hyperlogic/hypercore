@@ -192,9 +192,14 @@ int main(int argc, char *argv[]) {
   }
 #endif
 
+#ifdef __APPLE__
+  // macOS window coordinates are in points, the OS already handles dpi scaling.
+  main_context.dpi_scale = 1.0f;
+#else
   float ddpi, hdpi, vdpi;
   SDL_GetDisplayDPI(SDL_GetWindowDisplayIndex(ctx.window), &ddpi, &hdpi, &vdpi);
   main_context.dpi_scale = hdpi / 96.0f;  // 96 DPI = 100% scaling on Windows
+#endif
 
   GLenum err = glewInit();
   if (GLEW_OK != err) {
